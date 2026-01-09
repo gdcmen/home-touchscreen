@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Casa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            height: 100vh;
+            overflow: hidden;
+            padding: 15px;
+            color: #FFD700;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto 1fr 1fr;
+            gap: 15px;
+            height: 100%;
+        }
+
+        /* Header */
+        .header {
+            text-align: center; 
+            grid-column: 1 / -1;
+            grid-row: 1;
+            background: #1a1a1a;
+            padding: 15px 30px;
+            border: 2px solid #FFD700;
+            border-radius: 0;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            color: #FFD700;
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+
+        /* Left column */
+        .left-column {
+            grid-column: 1;
+            grid-row: 2 / 4;
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Right column */
+        .right-column {
+            grid-column: 2;
+            grid-row: 2 / 4;
+        }
+
+        /* Tasks and Stocks panel */
+        .tasks-stocks-panel {
+            background: #1a1a1a;
+            border: 2px solid #FFD700;
+            border-radius: 0;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            overflow: hidden;
+        }
+
+        .tasks-section {
+            border-right: 2px solid #333;
+            padding-right: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .stocks-section {
+            padding-left: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #FFD700;
+            letter-spacing: 2px;
+        }
+
+        /* Tasks styling */
+        .tasks-header {
+            display: grid;
+            grid-template-columns: 80px 70px 1fr 30px;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 0.85em;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #333;
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+
+        .task-item {
+            display: grid;
+            grid-template-columns: 80px 70px 1fr 30px;
+            gap: 8px;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 0.9em;
+            color: #FFD700;
+        }
+
+        .task-item.completed .task-description {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #FFD700;
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: #FFD700;
+            cursor: pointer;
+            font-size: 1.4em;
+            padding: 0;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .delete-btn:hover {
+            color: #FFF;
+            background: #333;
+        }
+
+        .tasks-content, .stocks-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .add-btn {
+            background: transparent;
+            color: #FFD700;
+            border: 1px solid #FFD700;
+            padding: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            text-align: center;
+            margin-top: 8px;
+            transition: all 0.2s;
+            font-family: 'Courier New', monospace;
+        }
+
+        .add-btn:hover {
+            background: #FFD700;
+            color: #000;
+        }
+
+        /* Stocks styling */
+        .stock-item {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+            font-size: 0.9em;
+        }
+
+        .stock-header {
+            font-size: 0.75em;
+            color: #999;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+        }
+
+        .stock-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin: 3px 0;
+            color: #FFD700;
+        }
+
+        .stock-name {
+            font-size: 0.75em;
+            color: #999;
+        }
+
+        .stock-chart {
+            width: 100%;
+            height: 40px;
+            margin-top: 8px;
+            position: relative;
+        }
+
+        .stock-chart svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Gallery panel */
+        .gallery-panel {
+            background: #1a1a1a;
+            border: 2px solid #FFD700;
+            border-radius: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .gallery {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            border: 1px solid #333;
+            overflow: hidden;
+        }
+
+        .gallery img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .gallery-placeholder {
+            color: #FFD700;
+            font-size: 1.8em;
+            text-align: center;
+            font-weight: bold;
+            pointer-events: none;
+            letter-spacing: 3px;
+        }
+
+        .gallery-nav {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .gallery-nav button {
+            background: #FFD700;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 1.2em;
+            color: #000;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .gallery-nav button:hover {
+            background: #FFF;
+        }
+
+        /* Info panel */
+        .info-panel {
+            background: #1a1a1a;
+            border: 2px solid #FFD700;
+            border-radius: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        /* Time and date */
+        .time-section {
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #333;
+        }
+
+        .time {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #FFD700;
+            line-height: 1;
+            letter-spacing: 3px;
+        }
+
+        .date {
+            font-size: 1.1em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* Calendar */
+        .calendar-header {
+            font-size: 1.1em;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #FFD700;
+            letter-spacing: 2px;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+            margin-bottom: 15px;
+        }
+
+        .calendar-day {
+            padding: 8px 5px;
+            text-align: center;
+            font-size: 0.9em;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            color: #FFD700;
+        }
+
+        .calendar-day.header {
+            font-weight: bold;
+            background: #1a1a1a;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+        }
+
+        .calendar-day.today {
+            background: #FFD700;
+            color: #000;
+            font-weight: bold;
+            border: 2px solid #FFD700;
+        }
+
+        .calendar-day.weekend {
+            color: #999;
+        }
+
+        /* Weather forecast */
+        .weather-section {
+            padding-bottom: 15px;
+            border-bottom: 2px solid #333;
+        }
+
+        .weather-forecast {
+            display: flex;
+            gap: 8px;
+        }
+
+        .weather-day {
+            flex: 1;
+            text-align: center;
+            padding: 12px 5px;
+            background: #0a0a0a;
+            border: 1px solid #FFD700;
+            color: #FFD700;
+            font-size: 0.8em;
+        }
+
+        .weather-day-name {
+            font-weight: bold;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .weather-icon {
+            font-size: 2em;
+            margin: 8px 0;
+        }
+
+        .weather-temp {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .weather-humidity {
+            font-size: 0.85em;
+            margin-top: 5px;
+            color: #999;
+        }
+
+        /* Events section */
+        .events-section {
+            flex: 1;
+        }
+
+        .event-item {
+            display: grid;
+            grid-template-columns: 80px 1fr 30px;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+            align-items: center;
+            color: #FFD700;
+        }
+
+        .event-date {
+            font-weight: bold;
+        }
+
+        .event-description {
+            text-align: right;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #FFD700;
+            border-radius: 0;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FFF;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <div class="header">
+            <h1 id="greeting">HOLA GUILLERMO</h1>
+        </div>
+
+        <!-- Left Column -->
+        <div class="left-column">
+            <!-- Tasks and Stocks Panel -->
+            <div class="tasks-stocks-panel">
+                <!-- Tasks Section -->
+                <div class="tasks-section">
+                    <div class="section-title">TASKS</div>
+                    <div class="tasks-header">
+                        <div>COMPLETE</div>
+                        <div>DUE</div>
+                        <div>DESCRIPTION</div>
+                        <div></div>
+                    </div>
+                    <div class="tasks-content" id="tasks-list"></div>
+                    <button class="add-btn" onclick="addTask()">+ ADD TASK</button>
+                </div>
+
+                <!-- Stocks Section -->
+                <div class="stocks-section">
+                    <div class="stocks-content" id="stocks-list"></div>
+                    <button class="add-btn" onclick="addStock()">+ ADD</button>
+                </div>
+            </div>
+
+            <!-- Gallery Panel -->
+            <div class="gallery-panel">
+                <div class="gallery" id="gallery">
+                    <div class="gallery-placeholder">
+                        <p>CARRUSEL DE</p>
+                        <p>IMAGENES</p>
+                    </div>
+                    <img id="gallery-image" src="" alt="Gallery" style="display: none;">
+                    <div class="gallery-nav">
+                        <button onclick="prevImage()">‹</button>
+                        <button onclick="nextImage()">›</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column">
+            <div class="info-panel">
+                <!-- Time and Date -->
+                <div class="time-section">
+                    <div class="time" id="time">12:34</div>
+                    <div class="date" id="date">3 de Febrero, 2026</div>
+                </div>
+
+                <!-- Calendar -->
+                <div>
+                    <div class="calendar-header" id="calendar-month">DICIEMBRE 2025</div>
+                    <div class="calendar" id="calendar"></div>
+                </div>
+
+                <!-- Weather -->
+                <div class="weather-section">
+                    <div class="weather-forecast" id="weather"></div>
+                </div>
+
+                <!-- Events -->
+                <div class="events-section">
+                    <div id="events-list"></div>
+                    <button class="add-btn" onclick="addEvent()">+ ADD</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let currentImageIndex = 0;
+        let images = [];
+        let currentUser = { name: 'GUILLERMO', is_authenticated: true };
+
+        function generateStockChart(trend = 'up') {
+            const points = [];
+            let value = 50;
+            for (let i = 0; i < 20; i++) {
+                value += (Math.random() - (trend === 'up' ? 0.3 : 0.7)) * 10;
+                value = Math.max(10, Math.min(90, value));
+                points.push(value);
+            }
+            
+            const pathData = points.map((v, i) => 
+                `${i === 0 ? 'M' : 'L'} ${(i / 19) * 100},${100 - v}`
+            ).join(' ');
+            
+            const color = trend === 'up' ? '#FFD700' : '#999';
+            
+            return `
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path d="${pathData}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                </svg>
+            `;
+        }
+
+        async function init() {
+            await setAuthenticated();
+            await loadUser();
+            await loadTasks();
+            await loadStocks();
+            await loadEvents();
+            await loadImages();
+            await loadWeather();
+            updateTime();
+            renderCalendar();
+            setInterval(updateTime, 1000);
+            setInterval(loadWeather, 300000);
+            setInterval(loadStocks, 60000);
+        }
+
+        async function setAuthenticated() {
+            try {
+                await fetch(`${API_URL}/user`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: 'GUILLERMO', is_authenticated: true })
+                });
+            } catch (error) {
+                console.error('Error setting authentication:', error);
+            }
+        }
+
+        async function loadUser() {
+            try {
+                const response = await fetch(`${API_URL}/user`);
+                currentUser = await response.json();
+                document.getElementById('greeting').textContent = `HOLA ${currentUser.current_user.toUpperCase()}`;
+            } catch (error) {
+                console.error('Error loading user:', error);
+            }
+        }
+
+        async function loadTasks() {
+            try {
+                const response = await fetch(`${API_URL}/tasks`);
+                const tasks = await response.json();
+                const container = document.getElementById('tasks-list');
+                container.innerHTML = tasks.map(task => `
+                    <div class="task-item ${task.complete ? 'completed' : ''}">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" class="checkbox" 
+                                   ${task.complete ? 'checked' : ''} 
+                                   onchange="toggleTask(${task.id})">
+                        </div>
+                        <div>${task.due || ''}</div>
+                        <div class="task-description">${task.description || ''}</div>
+                        <button class="delete-btn" onclick="deleteTask(${task.id})" title="Delete">×</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading tasks:', error);
+            }
+        }
+
+        async function toggleTask(id) {
+            try {
+                const response = await fetch(`${API_URL}/tasks`);
+                const tasks = await response.json();
+                const task = tasks.find(t => t.id === id);
+                task.complete = !task.complete;
+                await fetch(`${API_URL}/tasks`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(task)
+                });
+                await loadTasks();
+            } catch (error) {
+                console.error('Error toggling task:', error);
+            }
+        }
+
+        async function addTask() {
+            const description = prompt('Task description:');
+            if (!description) return;
+            const due = prompt('Due date (e.g., FEB-8):');
+            try {
+                await fetch(`${API_URL}/tasks`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ description, due: due || '', complete: false })
+                });
+                await loadTasks();
+            } catch (error) {
+                console.error('Error adding task:', error);
+            }
+        }
+
+        async function deleteTask(id) {
+            if (!confirm('Delete this task?')) return;
+            try {
+                await fetch(`${API_URL}/tasks/${id}`, { method: 'DELETE' });
+                await loadTasks();
+            } catch (error) {
+                console.error('Error deleting task:', error);
+            }
+        }
+
+        async function loadStocks() {
+            try {
+                const response = await fetch(`${API_URL}/stocks`);
+                const stocks = await response.json();
+                const container = document.getElementById('stocks-list');
+                container.innerHTML = stocks.map((stock, idx) => `
+                    <div class="stock-item">
+                        <div class="stock-header">${stock.symbol} EQUIVALE A</div>
+                        <div class="stock-value">${stock.price} ${stock.currency}</div>
+                        <div class="stock-name">${stock.name || stock.symbol}</div>
+                        <div class="stock-chart">${generateStockChart(idx % 2 === 0 ? 'up' : 'down')}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading stocks:', error);
+            }
+        }
+
+        async function addStock() {
+            const symbol = prompt('Stock symbol (e.g., AAPL, TSLA):');
+            if (!symbol) return;
+            try {
+                await fetch(`${API_URL}/stocks/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symbol: symbol.toUpperCase() })
+                });
+                await loadStocks();
+            } catch (error) {
+                console.error('Error adding stock:', error);
+                alert('Could not add stock.');
+            }
+        }
+
+        async function loadEvents() {
+            try {
+                const response = await fetch(`${API_URL}/events`);
+                const events = await response.json();
+                const container = document.getElementById('events-list');
+                container.innerHTML = events.map(event => `
+                    <div class="event-item">
+                        <div class="event-date">${event.date}</div>
+                        <div class="event-description">${event.description}</div>
+                        <button class="delete-btn" onclick="deleteEvent(${event.id})" title="Delete">×</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading events:', error);
+            }
+        }
+
+        async function addEvent() {
+            const date = prompt('Event date (e.g., 14-FEB):');
+            if (!date) return;
+            const description = prompt('Event description:');
+            if (!description) return;
+            try {
+                await fetch(`${API_URL}/events`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date, description })
+                });
+                await loadEvents();
+            } catch (error) {
+                console.error('Error adding event:', error);
+            }
+        }
+
+        async function deleteEvent(id) {
+            if (!confirm('Delete this event?')) return;
+            try {
+                await fetch(`${API_URL}/events/${id}`, { method: 'DELETE' });
+                await loadEvents();
+            } catch (error) {
+                console.error('Error deleting event:', error);
+            }
+        }
+
+        async function loadImages() {
+            try {
+                const response = await fetch(`${API_URL}/images`);
+                images = await response.json();
+                if (images.length > 0) {
+                    document.querySelector('.gallery-placeholder').style.display = 'none';
+                    document.getElementById('gallery-image').style.display = 'block';
+                    showImage(0);
+                }
+            } catch (error) {
+                console.error('Error loading images:', error);
+            }
+        }
+
+        function showImage(index) {
+            if (images.length === 0) return;
+            currentImageIndex = index;
+            document.getElementById('gallery-image').src = `/images/${images[index]}`;
+        }
+
+        function nextImage() {
+            if (images.length === 0) return;
+            showImage((currentImageIndex + 1) % images.length);
+        }
+
+        function prevImage() {
+            if (images.length === 0) return;
+            showImage((currentImageIndex - 1 + images.length) % images.length);
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            const dateStr = now.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('time').textContent = timeStr;
+            document.getElementById('date').textContent = dateStr;
+        }
+
+        function renderCalendar() {
+            const calendar = document.getElementById('calendar');
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const monthNames = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+            
+            document.getElementById('calendar-month').textContent = `${monthNames[month]} ${year}`;
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = now.getDate();
+
+            let html = '';
+            const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+            days.forEach(day => {
+                html += `<div class="calendar-day header">${day}</div>`;
+            });
+
+            for (let i = 0; i < (firstDay || 7) - 1; i++) {
+                html += '<div class="calendar-day"></div>';
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+                const isToday = day === today;
+                html += `<div class="calendar-day ${isToday ? 'today' : ''} ${isWeekend ? 'weekend' : ''}">${day}</div>`;
+            }
+
+            calendar.innerHTML = html;
+        }
+
+        async function loadWeather() {
+            try {
+                const response = await fetch(`${API_URL}/weather`);
+                const data = await response.json();
+                const container = document.getElementById('weather');
+                
+                const icons = {
+                    'sunny': '☀', 'clear': '☀', 'cloudy': '☁', 'clouds': '☁',
+                    'rain': '⛈', 'rainy': '⛈', 'snow': '❄', 'snowy': '❄',
+                    'thunderstorm': '⚡', 'drizzle': '🌦', 'mist': '🌫'
+                };
+
+                container.innerHTML = data.forecast.map(day => `
+                    <div class="weather-day">
+                        <div class="weather-day-name">${day.day}</div>
+                        <div class="weather-icon">${icons[day.condition.toLowerCase()] || '☀'}</div>
+                        <div class="weather-temp">${day.high}°</div>
+                        <div>${day.low}°</div>
+                        <div class="weather-humidity">0%</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading weather:', error);
+            }
+        }
+
+        setInterval(() => {
+            if (images.length > 0) nextImage();
+        }, 10000);
+
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
